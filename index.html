@@ -280,21 +280,33 @@ if (document.getElementById("nextBtn")) {// htmlにnextBtnあれば以下実行
           };  
       });
      // 中身を取得する
-    document.getElementById("trans").addEventListener("click",function(){
+document.getElementById("trans").addEventListener("click", function() {
 
-      const transaction = db.transaction(["users"],"readonly");
-      const store = transaction.objectStore("users");
-      const nextRequest = store.get(key);
+  // 単語欄から検索キーを取得
+  const key = document.getElementById("word").value.trim();
 
-      nextRequest.onsuccess = function(event){
-        const value =event.target.result;
-          if (value !== undefined) {
-            document.getElementById("next").value = value.japanese;
-          }else  {
-            document.getElementById("next").value = "";
-          }
-      };
-   });
+  if (key === "") {
+    alert("単語が入力されていません");
+    return;
+  }
+
+  const transaction = db.transaction(["users"], "readonly");
+  const store = transaction.objectStore("users");
+
+  // 英単語をキーにして検索
+  const nextRequest = store.get(key);
+
+  nextRequest.onsuccess = function(event) {
+    const value = event.target.result;
+
+    if (value !== undefined) {
+      document.getElementById("next").value = value.japanese;
+    } else {
+      document.getElementById("next").value = "";
+      alert("該当する単語がありません");
+    }
+  };
+});
     
 };
 

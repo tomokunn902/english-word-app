@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>データベース</title>
+</head>
+
+<body>
+  <input type="text" id="id">
+  <input type="text" id="english">
+  <input type="text" id="japanese">
+  <button id="saveBtn">セーブ</button><button id="add">追加</button>
+  
+
+  <script src="./english_words.js"></script>
+  <script>
+    let db;
+    // 1. ページ読み込み時にDBを開く
+    window.addEventListener("DOMContentLoaded", function(){
+      const request = indexedDB.open("myDatabase", 1);
+      
+      // DBの構造を定義
+      request.onupgradeneeded = function(event){
+        const database = event.target.result;
+        
+        if (!database.objectStoreNames.contains("users")) {
+          const store = database.createObjectStore("users", { keyPath: "english"});
+          store.createIndex("searchIndex","english");
+        }
+      };
+
+      request.onsuccess = function(event){
+        db = event.target.result; // 変数に保存しておく
+        console.log("準備完了：DBが開きました");
+      };
+
+      request.onerror = function(event){
+        console.error("DBのオープンに失敗しました",event.target.error);
+      }
+    });
+
+
+    // 2. ボタンを押した時は、すでに開いている「db」を使ってデータを追加するだけ
+    const saveBtn = document.getElementById("saveBtn");
+    // saveボタンがあれば実行される
+    if (saveBtn) {
+      saveBtn.addEventListener("click", function(){
+      if (!db) return; // まだDBが開いていなければ何もしない
+      
+      const transaction = db.transaction(["users"], "readwrite");
+      const store = transaction.objectStore("users");
+
+      words.forEach(function(item){
+        store.put(item);
+      console.log("データを追加しました");
+      });
+      
+      // トランザクションが完全に終わったタイミングでログを出す
+      transaction.oncomplete = function(){
+        console.log("すべてのデータを保存しました");
+      };
+      transaction.onerror = function(event){
+        console.log("保存に失敗しました",event.target.error);
+      };
+    });
+    };
+
+    // 追加を押すとデータを追加する
+    const add = document.getElementById("add");
+    // 追加ボタンがあれば実行される
+    if (add) {
+      document.getElementById("add").addEventListener("click",function(){
+      if(!db) return;
+
+      const id = document.getElementById("id");
+      const english = document.getElementById("english");
+      const japanese = document.getElementById("japanese");
+
+      const nid = Number(id.value);
+      const nenglish = english.value;
+      const njapanese = japanese.value;
+
+
+
+      const transaction = db.transaction(["users"],"readwrite");
+      const store = transaction.objectStore("users");
+
+      const request = store.add({id:nid,english:nenglish,japanese:njapanese});
+      
+
+      // トランザクションが終わったタイミングでログを出す
+      request.onsuccess = function(){
+        console.log("データを保存しました");
+      };
+      request.onerror = function(event){
+        console.log("追加に失敗しました",event.target.error);
+      };
+      id.value = "";
+      english.value = "";
+      japanese.value = "";
+
+    });
+    };
+  </script>
+  
+</body>
+</html>
