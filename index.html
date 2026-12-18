@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>英単語</title>
+  <style>
+    .phone-frame {
+      width: 320px;
+      max-width: 100%;
+      margin: 24px auto;
+      padding: 12px;
+      background: #c4d845;
+      border-radius: 36px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+      position: relative;
+    }
+    .mobile-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-width: 400px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 14px 16px;
+      font-size: 16px;
+      border: 1px solid #919499;
+      border-radius: 12px;
+      background-color: #cccec2;
+      outline: none;
+      transition: border-color 0.2s, background-color 0.2s;
+    }
+    input:focus {
+      border-color: #9b9771;
+      background-color: #ffffff;
+    }
+    button {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 14px 16px;
+      font-size: 16px;
+      font-weight: bold;
+      color: #bc5f9d;
+      background-color: #2a2b2d;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      appearance: none;
+      touch-action: manipulation;
+      transition: transform 0.1s opacity 0.2s;
+    }
+    button:active {
+      transform: scale(0.98);
+      opacity: 0.9;
+    }
+  </style>
+</head>
+<body>
+  <div class="phone-frame">
+      <div class="mobile-form">
+        <input type="text" id="word" placeholder="単語">
+        <input type="text" id="next" placeholder="意味">
+        <button id="nextBtn">次</button>
+        <button id="trans">訳</button>
+       <!--<select id="sele">
+          <option selected></option>
+          <Option>a</Option>
+          <option>b</option>
+          <option>c</option>
+          <Option>d</Option>
+          <option>e</option>
+          <option>f</option>
+          <Option>g</Option>
+          <option>h</option>
+          <option>i</option>
+          <Option>j</Option>
+          <option>k</option>
+          <option>l</option>
+          <Option>m</Option>
+          <option>n</option>
+          <option>o</option>
+          <Option>p</Option>
+          <option>q</option>
+          <option>r</option>
+          <Option>s</Option>
+          <option>t</option>
+          <option>u</option>
+          <Option>v</Option>
+          <option>w</option>
+          <option>x</option>
+          <Option>y</Option>
+          <option>z</option>-->
+          
+        </select>
+      </div>
+        
+  </div>
+  
+  
+  
+  
+  <script>
+    
+// データベース作成
+
+    let db; // 開いたDBを保持しておく変数
+    let currentIndex = 0;// 何番目のキーまで表示したか記録
+    let selectResult;
+    let request;
+    let key;
+
+
+    
+    
+     
+
+// 1. ページ読み込み時にDBを開く
+window.addEventListener("DOMContentLoaded", function(){
+  const request = indexedDB.open("myDatabase", 1);
+  
+  // DBの構造を定義
+  request.onupgradeneeded = function(event){
+    const database = event.target.result;
+    
+    if (!database.objectStoreNames.contains("users")) {
+      const store = database.createObjectStore("users", { keyPath: "english"});
+      store.createIndex("searchIndex","english");
+    }
+  };
+
+  request.onsuccess = function(event){
+    db = event.target.result; // 変数に保存しておく
+    console.log("準備完了：DBが開きました");
+  };
+
+  request.onerror = function(event){
+    console.error("DBのオープンに失敗しました",event.target.error);
+  }
+});
+
+/*
+// 2. ボタンを押した時は、すでに開いている「db」を使ってデータを追加するだけ
+const saveBtn = document.getElementById("saveBtn");
+// saveボタンがあれば実行される
+if (saveBtn) {
+  saveBtn.addEventListener("click", function(){
+  if (!db) return; // まだDBが開いていなければ何もしない
+  
+  const transaction = db.transaction(["users"], "readwrite");
+  const store = transaction.objectStore("users");
+
+  words.forEach(function(item){
+    store.put(item);
+  console.log("データを追加しました");
+  });
+  
+  // トランザクションが完全に終わったタイミングでログを出す
+  transaction.oncomplete = function(){
+    console.log("すべてのデータを保存しました");
+  };
+  transaction.onerror = function(event){
+    console.log("保存に失敗しました",event.target.error);
+  };
+});
+};
+
+// 追加を押すとデータを追加する
+const add = document.getElementById("add");
+// 追加ボタンがあれば実行される
+if (add) {
+  document.getElementById("add").addEventListener("click",function(){
+  if(!db) return;
+
+  const id = document.getElementById("id");
+  const english = document.getElementById("english");
+  const japanese = document.getElementById("japanese");
+
+  const nid = Number(id.value);
+  const nenglish = english.value;
+  const njapanese = japanese.value;
+
+
+
+  const transaction = db.transaction(["users"],"readwrite");
+  const store = transaction.objectStore("users");
+
+  const request = store.add({id:nid,english:nenglish,japanese:njapanese});
+  
+
+  // トランザクションが終わったタイミングでログを出す
+  request.onsuccess = function(){
+    console.log("データを保存しました");
+  };
+  request.onerror = function(event){
+    console.log("追加に失敗しました",event.target.error);
+  };
+  id.value = "";
+  english.value = "";
+  japanese.value = "";
+
+});
+}; */
+
+// データの取得
+if (document.getElementById("nextBtn")) {// htmlにnextBtnあれば以下実行
+
+  // セレクトボタン押されたとき
+  /*
+    document.getElementById("sele").addEventListener("click",function(){
+      
+      if (document.querySelector("select").value){
+        
+        const transaction = db.transaction(["users"],"readonly");
+        const store = transaction.objectStore("users");
+        const nextRequest = store.getAll();
+
+        nextRequest.onsuccess = function(event){
+            const items = event.target.result;
+            const firstItemByInitial = new Map();
+
+          for (const item of items) {
+            const initial = String(item.english).slice(0,1);
+            if(initial === document.querySelector("select").value){
+              const selectInitial = initial;
+              if (!firstItemByInitial.has(selectInitial)){
+              firstItemByInitial.set(selectInitial,item.id);
+              }
+            }
+          }
+          selectResult = Array.from(firstItemByInitial.values());
+          selectResult = selectResult - 1;
+        };
+      }  
+    });
+  */
+   
+    // 次ボタンを押したとき
+    document.getElementById("nextBtn").addEventListener("click",function(){
+         
+        // const word =document.getElementById("word");
+        /*if (word.value) {}else{alert("単語を入力してください");};*/
+
+      if (!db) return;// dbなければ何もしない
+    
+          const transaction = db.transaction(["users"],"readonly");
+          const store = transaction.objectStore("users");
+          
+          request = store.getAllKeys();
+          
+         
+          // トランザクション成功したら
+          request.onsuccess = function(event){
+            document.getElementById("next").value = "";// 意味欄を空欄にする
+            let result = event.target.result;
+            // currentIndexをランダムに取得
+            currentIndex = Math.floor(Math.random()*(result.length + 1 - 0)) + 0; 
+            if (currentIndex < result.length) {
+              // selectResultの番号をcurretIndexに渡す
+              /*if(selectResult >= 0){
+                currentIndex = selectResult;
+                selectResult ++ ; 
+              }*/
+            key = result[currentIndex];
+            
+              const text = `${key}`;
+              document.getElementById("word").value = text;
+              currentIndex ++ ;
+            } else {
+              // document.getElementById("word").value = "終わり";
+              currentIndex = 0;
+              // selectResult = 0;
+            }
+          };
+          request.onerror = function(event){
+            console.log("失敗",event.target.error);
+          };  
+      });
+     // 中身を取得する
+    document.getElementById("trans").addEventListener("click",function(){
+
+      const transaction = db.transaction(["users"],"readonly");
+      const store = transaction.objectStore("users");
+      const nextRequest = store.get(key);
+
+      nextRequest.onsuccess = function(event){
+        const value =event.target.result;
+          if (value !== undefined) {
+            document.getElementById("next").value = value.japanese;
+          }else  {
+            document.getElementById("next").value = "";
+          }
+      };
+   });
+    
+};
+
+  </script>
+  
+</body>
+</html>
