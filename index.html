@@ -66,35 +66,8 @@
         <input type="text" id="next" placeholder="意味">
         <button id="nextBtn">次</button>
         <button id="trans">訳</button>
-       <!--<select id="sele">
-          <option selected></option>
-          <Option>a</Option>
-          <option>b</option>
-          <option>c</option>
-          <Option>d</Option>
-          <option>e</option>
-          <option>f</option>
-          <Option>g</Option>
-          <option>h</option>
-          <option>i</option>
-          <Option>j</Option>
-          <option>k</option>
-          <option>l</option>
-          <Option>m</Option>
-          <option>n</option>
-          <option>o</option>
-          <Option>p</Option>
-          <option>q</option>
-          <option>r</option>
-          <Option>s</Option>
-          <option>t</option>
-          <option>u</option>
-          <Option>v</Option>
-          <option>w</option>
-          <option>x</option>
-          <Option>y</Option>
-          <option>z</option>-->
-          
+        <button id = "del">削除</button>
+        
         </select>
       </div>
         
@@ -280,34 +253,37 @@ if (document.getElementById("nextBtn")) {// htmlにnextBtnあれば以下実行
           };  
       });
      // 中身を取得する
-document.getElementById("trans").addEventListener("click", function() {
+    document.getElementById("trans").addEventListener("click", function() {
 
-  // 単語欄から検索キーを取得
-  const key = document.getElementById("word").value.trim();
+      // 単語欄から検索キーを取得
+      const key = document.getElementById("word").value.trim();
 
-  if (key === "") {
-    alert("単語が入力されていません");
-    return;
-  }
+      if (key === "") {
+        alert("単語が入力されていません");
+        return;
+      }
 
-  const transaction = db.transaction(["users"], "readonly");
-  const store = transaction.objectStore("users");
+      const transaction = db.transaction(["users"], "readonly");
+      const store = transaction.objectStore("users");
 
-  // 英単語をキーにして検索
-  const nextRequest = store.get(key);
+      // 英単語をキーにして検索
+      const nextRequest = store.get(key);
 
-  nextRequest.onsuccess = function(event) {
-    const value = event.target.result;
+      nextRequest.onsuccess = function(event) {
+        const value = event.target.result;
 
-    if (value !== undefined) {
-      document.getElementById("next").value = value.japanese;
-    } else {
-      document.getElementById("next").value = "";
-      alert("該当する単語がありません");
-    }
-  };
-});
-    
+        if (value !== undefined) {
+          document.getElementById("next").value = value.japanese;
+        } else {
+          document.getElementById("next").value = "";
+          alert("該当する単語がありません");
+        }
+      };
+    });
+    document.getElementById("del").addEventListener("click",function(){
+      document.getElementById("word").value = "";
+      document.getElementById("next").value ="";
+    })
 };
 
   </script>
