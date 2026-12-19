@@ -67,10 +67,7 @@
         <button id="nextBtn">次</button>
         <button id="trans">訳</button>
         <button id = "del">削除</button>
-        
-        </select>
-      </div>
-        
+      </div>    
   </div>
   
   
@@ -241,6 +238,14 @@ if (document.getElementById("nextBtn")) {// htmlにnextBtnあれば以下実行
             
               const text = `${key}`;
               document.getElementById("word").value = text;
+              // 発音する
+              const utterance = new SpeechSynthesisUtterance();
+              utterance.text = document.getElementById("word").value;
+              utterance.lang = "en-US";
+              utterance.rate = 0.8;
+              utterance.pitch = 1.0; 
+              speechSynthesis.speak(utterance);
+
               currentIndex ++ ;
             } else {
               // document.getElementById("word").value = "終わり";
@@ -283,7 +288,8 @@ if (document.getElementById("nextBtn")) {// htmlにnextBtnあれば以下実行
     document.getElementById("del").addEventListener("click",function(){
       document.getElementById("word").value = "";
       document.getElementById("next").value ="";
-    })
+    });
+    
 };
 
   </script>
